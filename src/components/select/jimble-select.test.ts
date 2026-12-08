@@ -328,7 +328,9 @@ describe('アクセシビリティ(axe)', () => {
   it('閉じた状態・開いた状態・エラー・無効で違反なし', async () => {
     const a = await select('value="pro"')
     await expectNoA11yViolations(a.f)
-    await userEvent.click(button(a.el))
+    // Playwright 1.65 の Firefox は、userEvent.click で一覧を開いた後に axe を実行すると
+    // ページが落ちる。開き方はこの試験の対象ではないので、要素の click() で開く。
+    button(a.el).click()
     await tick()
     await expectNoA11yViolations(a.el)
     await userEvent.keyboard('{Escape}')
