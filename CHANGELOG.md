@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.20.0](https://github.com/hidemikimura/jimble-ui/compare/v0.19.0...v0.20.0) (2026-12-08)
+
+
+### 追加
+
+* **themes:** 文字 7:1・枠 4.5:1 の高コントラストのテーマ high-contrast を足す ([039c366](https://github.com/hidemikimura/jimble-ui/commit/039c366bfdc35870b78cbb6649110d4b1147dcb9))
+* **themes:** 文字 7:1・枠 4.5:1 の高コントラストのテーマ high-contrast を足す ([1fbc755](https://github.com/hidemikimura/jimble-ui/commit/1fbc7552e0f78b27347b51019e98a6ea3af3ddb5))
+
 ## [0.19.0](https://github.com/hidemikimura/jimble-ui/compare/v0.18.0...v0.19.0) (2026-11-12)
 
 
