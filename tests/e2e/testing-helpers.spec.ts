@@ -45,7 +45,11 @@ test('ready: 登録されない部品があれば、その名前を出して失�
 test('select: ラベルで探し、選択肢を選ぶ', async ({ page }) => {
   const role = jimble(page).select('役割')
   await role.choose('編集者')
-  await expect(role.host).toHaveJSProperty('value', 'editor')
+  // Playwright 1.65 の Firefox は、一覧を開いた後のこの locator で toHaveJSProperty を使うと
+  // ページが落ちる（evaluate は落ちない）。直ったら toHaveJSProperty に戻す。
+  await expect
+    .poll(() => role.host.evaluate((el) => (el as HTMLElement & { value: string }).value))
+    .toBe('editor')
   await expect(role.trigger).toContainText('編集者')
 })
 
