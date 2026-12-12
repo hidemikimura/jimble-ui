@@ -52,281 +52,88 @@ import { toast } from '@hidemikimura/jimble-ui/toast'
 
 ## コンポーネント早見
 
-各要素の詳しい説明と例は `https://hidemikimura.github.io/jimble-ui/components/<名前>/`（`jimble-` を除いた名前。子の要素は「説明」に書いたページ）、または `npx @hidemikimura/jimble-ui component <名前>`。**（試験的）**の部品は、マイナーバージョンで属性・イベントが変わることがある。使ってよいが、更新したら変更点（CHANGELOG）を確かめる。**（非推奨）**の部品は、新しく書かない。
+1 要素 1 行の索引。**属性（候補値）・スロット・イベント・状態と Do / Don't は、見出しに書いた reference にある。使う部品の分を、書き始める前に読む**（属性を推測しない）。各要素の詳しい説明と例は `https://hidemikimura.github.io/jimble-ui/components/<名前>/`（`jimble-` を除いた名前。子の要素は reference の「説明」に書いたページ）、または `npx @hidemikimura/jimble-ui component <名前>`。**（試験的）**の部品は、マイナーバージョンで属性・イベントが変わることがある。使ってよいが、更新したら変更点（CHANGELOG）を確かめる。**（非推奨）**の部品は、新しく書かない。
 
-### 枠組み
+### 枠組み（属性・イベント・Do / Don't は `references/layout-theme.md`）
 
 - **`jimble-app-shell`** — 管理画面の枠組み: 上部のヘッダー、左のサイドバー、本文。
-  - 属性: `sidebar-open`, `sidebar-collapsible`, `sidebar-collapsed`
-  - スロット: `banner`, `header`, `sidebar`, (既定)
-  - イベント: `jimble-open`, `jimble-close`, `jimble-sidebar-toggle`
 - **`jimble-sidebar-nav`** — サイドバーのナビゲーション。
-  - 属性: `label=値`, `compact`
-  - スロット: (既定)
 - **`jimble-nav-item`** — ナビゲーションの項目（リンク）。
-  - 属性: `href=値`, `current`, `target=値`
-  - スロット: (既定), `icon`
-  - 状態: `:state(current)`
-  - 説明: `sidebar-nav` のページ
 - **`jimble-nav-group`** — 折りたためる項目のまとまり（disclosure パターン）。
-  - 属性: `label=値`, `open`
-  - スロット: (既定), `icon`
-  - イベント: `jimble-open`, `jimble-close`
-  - 状態: `:state(flat)`
-  - 説明: `sidebar-nav` のページ
 - **`jimble-page-header`** — ページの見出し領域。
-  - 属性: `heading=値`, `description=値`, `level=数値`
-  - スロット: `breadcrumb`, `title`, `description`, `actions`, (既定)
 - **`jimble-breadcrumb`** — パンくずリスト。
-  - 属性: `label=値`
-  - スロット: (既定)
 - **`jimble-breadcrumb-item`** — パンくずの 1 項目。
-  - 属性: `href=値`, `current`
-  - スロット: (既定)
-  - 説明: `breadcrumb` のページ
 - **`jimble-tabs`** — タブ。
-  - 属性: `value=値`, `activation=auto|manual`, `orientation=horizontal|vertical`, `label=値`
-  - スロット: (既定), `tab`
-  - イベント: `jimble-tab-change`
 - **`jimble-tab`** — タブ 1 つ。
-  - 属性: `value=値`, `disabled`
-  - スロット: (既定)
-  - 状態: `:state(selected)`
-  - 説明: `tabs` のページ
 - **`jimble-tab-panel`** — タブのパネル。
-  - 属性: `value=値`
-  - スロット: (既定)
-  - 説明: `tabs` のページ
 - **`jimble-router`** — シングルページアプリのルーター（Navigation API を使う）。
-  - 属性: `scroll-container=値`, `no-chunk-reload`, `busy`
-  - スロット: (既定)
-  - イベント: `jimble-route-loading`, `jimble-route-change`, `jimble-route-error`
 - **`jimble-stack`**（試験的） — 子の要素を、同じ間隔で縦（または横）に並べる。
-  - 属性: `direction=vertical|horizontal`, `gap=数値`, `align=値`, `justify=start|center|end|between`, `wrap`
-  - スロット: (既定)
 - **`jimble-grid`**（試験的） — 子の要素を、同じ間隔の格子に並べる。
-  - 属性: `columns=数値`, `min-column-width=値`, `gap=数値`
-  - スロット: (既定)
 
-### 表示
+### 表示（属性・イベント・Do / Don't は `references/display.md`）
 
 - **`jimble-card`** — 関連する情報をまとめる面。
-  - 属性: `sticky-footer`, `sticky-header`
-  - スロット: (既定), `header`, `footer`
-  - 状態: `:state(stuck-header)`, `:state(stuck-footer)`
 - **`jimble-badge`** — 状態やカテゴリを示す小さなラベル。
-  - 属性: `variant=neutral|primary|success|warning|danger|info`, `size=sm|md`, `dot`
-  - スロット: (既定), `prefix`
 - **`jimble-avatar`**（試験的） — 人（担当者・作成者・ユーザー）を、画像か頭文字の小さな丸で示す。
-  - 属性: `name=値`, `src=値`, `size=sm|md|lg`, `shape=circle|square`, `decorative`
 - **`jimble-avatar-group`**（試験的） — アバターを重ねて並べる。
-  - 属性: `max=数値`, `label=値`
-  - スロット: (既定)
-  - 説明: `avatar` のページ
 - **`jimble-tag`**（試験的） — もの・条件に付ける、外せる名札（絞り込みの条件・付けたラベル・選んだ宛先）。
-  - 属性: `value=値`, `removable`, `size=sm|md`
-  - スロット: (既定)
-  - イベント: `jimble-remove`
 - **`jimble-tag-group`**（試験的） — タグを折り返して並べる。
-  - 属性: `label=値`
-  - スロット: (既定)
-  - 説明: `tag` のページ
 - **`jimble-alert`** — ページ内の通知。
-  - 属性: `variant=info|success|warning|danger`, `dismissible`
-  - スロット: (既定), `title`, `icon`, `actions`
-  - イベント: `jimble-dismiss`
 - **`jimble-banner`**（試験的） — 画面のいちばん上に、幅いっぱいで出す知らせ（保守の予定・契約の期限切れ・障害など、アプリ全体に関わること）。
-  - 属性: `variant=info|warning|danger`, `dismissible`
-  - スロット: (既定), `icon`, `actions`
-  - イベント: `jimble-dismiss`
 - **`jimble-spinner`** — 読み込み中を示すスピナー。
-  - 属性: `size=sm|md|lg`, `variant=current|primary`, `label=値`, `decorative`
 - **`jimble-progress`**（試験的） — 処理の進み具合を、横の棒で示す（ファイルの取り込み・一括の処理・設定の完了の度合い）。
-  - 属性: `value=値`, `max=数値`, `label=値`, `variant=primary|success|warning|danger`, `size=sm|md`, `show-value`
-  - 状態: `:state(indeterminate)`
 - **`jimble-skeleton`**（試験的） — 読み込み中に、あとから出る内容と同じ形の、仮の面を出す（表の行・カード・文章）。
-  - 属性: `variant=text|rect|circle`, `lines=数値`
 - **`jimble-empty-state`**（試験的） — 表示するものがないことを伝え、次の一歩を示す（空の一覧・検索の結果なし・まだ作っていない）。
-  - 属性: `heading=値`, `description=値`, `level=数値`
-  - スロット: `icon`, `title`, `description`, `actions`, (既定)
 - **`jimble-stepper`** — 段階を踏む入力（予約の登録など）の、今の位置と進み具合を見せる。
-  - 属性: `value=値`, `orientation=horizontal|vertical`, `size=sm|md`, `navigable`, `label=値`
-  - スロット: (既定)
-  - イベント: `jimble-step-change`
 - **`jimble-step`** — ステッパーの 1 段階。
-  - 属性: `value=値`, `error`, `disabled`
-  - スロット: (既定), `description`
-  - 状態: `:state(vertical)`
 - **`jimble-icon`** — アイコン。
-  - 属性: `name=値`, `size=sm|md|lg|xl`, `label=値`
 - **`jimble-table`** — データテーブル。
-  - 属性: `label=値`, `sticky-header`, `striped`, `no-empty`, `loading`, `selectable`, `row-height=数値`, `row-key=値`
-  - スロット: (既定), `empty`
-  - イベント: `jimble-sort`, `jimble-selection-change`
-  - 状態: `:state(virtual)`, `:state(empty)`
 - **`jimble-table-header`** — 表の見出し行のまとまり（rowgroup）。
-  - スロット: (既定)
-  - 説明: `table` のページ
 - **`jimble-table-body`** — 表の本体の行のまとまり（rowgroup）。
-  - スロット: (既定)
-  - 説明: `table` のページ
 - **`jimble-table-row`** — 表の行（row）。
-  - 属性: `selected`, `value=値`
-  - スロット: (既定)
-  - 説明: `table` のページ
 - **`jimble-table-head-cell`** — 表の見出しセル（columnheader）。
-  - 属性: `align=start|center|end`, `sortable`, `sort=ascending|descending|none`, `colspan=数値`, `key=値`
-  - スロット: (既定)
-  - イベント: `jimble-sort`
-  - 説明: `table` のページ
 - **`jimble-table-cell`** — 表のセル（cell）。
-  - 属性: `align=start|center|end`, `header`, `colspan=数値`
-  - スロット: (既定)
-  - 説明: `table` のページ
 - **`jimble-description-list`** — 項目名と値の一覧（詳細画面など）。
-  - 属性: `layout=horizontal|vertical`
-  - スロット: (既定)
 - **`jimble-description-item`** — 一覧の 1 項目。
-  - 属性: `label=値`
-  - スロット: (既定), `label`
-  - 説明: `description-list` のページ
 - **`jimble-pagination`** — ページネーション。
-  - 属性: `page=数値`, `total-pages=値`, `total=値`, `page-size=数値`, `sibling-count=数値`, `href-template=値`, `size=sm|md|lg`, `label=値`
-  - イベント: `jimble-page-change`
 - **`jimble-kanban`** — カンバンボード。
-  - 属性: `label=値`, `readonly`
-  - スロット: (既定)
-  - イベント: `jimble-card-move`
 - **`jimble-kanban-column`** — カンバンの列。
-  - 属性: `value=値`, `heading=値`
-  - スロット: (既定), `actions`, `empty`
-  - 状態: `:state(over)`
-  - 説明: `kanban` のページ
 - **`jimble-kanban-card`** — カンバンのカード。
-  - 属性: `value=値`, `label=値`, `locked`
-  - スロット: (既定)
-  - 状態: `:state(moving)`, `:state(dragging)`, `:state(locked)`
-  - 説明: `kanban` のページ
 
-### 入力
+### 入力（属性・イベント・Do / Don't は `references/inputs.md`）
 
 - **`jimble-button`** — ボタン。
-  - 属性: `variant=primary|secondary|danger|ghost`, `size=sm|md|lg`, `type=button|submit|reset`, `disabled`, `loading`, `href=値`, `target=値`, `rel=値`, `download=値`, `icon-only`, `block`, `aria-label=値`, `aria-description=値`
-  - スロット: (既定), `prefix`, `suffix`
-  - 状態: `:state(loading)`, `:state(disabled)`, `:state(icon-only)`
 - **`jimble-field`** — ラベル・ヒント・エラーを付けるための入れ物。
-  - 属性: `label=値`, `hint=値`, `error=値`, `required`
-  - スロット: (既定), `label`, `hint`, `error`
 - **`jimble-input`** — 1 行のテキスト入力。
-  - 属性: `type=text|email|password|search|tel|url|number`, `min=値`, `max=値`, `step=値`, `pattern=値`, `value=値`, `placeholder=値`, `readonly`, `minlength=値`, `maxlength=値`, `autocomplete=値`, `inputmode=値`, `enterkeyhint=値`, `name=値`, `disabled`, `required`, `size=sm|md|lg`, `aria-label=値`
-  - スロット: `prefix`, `suffix`
-  - イベント: `input`, `change`
-  - 状態: `:state(readonly)`
 - **`jimble-textarea`** — 複数行のテキスト入力。
-  - 属性: `rows=数値`, `autosize`, `value=値`, `placeholder=値`, `readonly`, `minlength=値`, `maxlength=値`, `autocomplete=値`, `inputmode=値`, `enterkeyhint=値`, `name=値`, `disabled`, `required`, `size=sm|md|lg`, `aria-label=値`
-  - イベント: `input`, `change`
-  - 状態: `:state(readonly)`
 - **`jimble-code-editor`** — コード・テンプレートの編集欄(CodeMirror 6)。
-  - 属性: `value=値`, `placeholder=値`, `readonly`, `language=text|html|json`, `rows=数値`, `line-numbers`, `variable-prefix=値`, `variable-suffix=値`, `name=値`, `disabled`, `required`, `size=sm|md|lg`, `aria-label=値`
-  - イベント: `input`, `change`
-  - 状態: `:state(readonly)`
 - **`jimble-select`** — セレクト(WAI-ARIA の collapsible dropdown listbox パターン)。
-  - 属性: `value=値`, `placeholder=値`, `open`, `name=値`, `disabled`, `required`, `size=sm|md|lg`, `aria-label=値`
-  - スロット: (既定)
-  - イベント: `input`, `change`, `input`, `change`
 - **`jimble-option`** — セレクトの選択肢。
-  - 属性: `value=値`, `disabled`, `keywords=値`, `group=値`
-  - スロット: (既定)
-  - 状態: `:state(selected)`
-  - 説明: `select` のページ
 - **`jimble-combobox`** — 絞り込みできるセレクト(WAI-ARIA の combobox・list autocomplete パターン)。
-  - 属性: `value=値`, `placeholder=値`, `readonly`, `clearable`, `multiple`, `creatable`, `match=contains|starts-with`, `search-group`, `open`, `load-delay=数値`, `load-min-length=数値`, `max-items=値`, `reorderable`, `name=値`, `disabled`, `required`, `size=sm|md|lg`, `aria-label=値`
-  - スロット: (既定)
-  - イベント: `change`, `input`, `jimble-search`, `jimble-create`, `jimble-load-error`, `jimble-reorder`, `jimble-open`, `jimble-close`, `input`, `change`
 - **`jimble-dual-listbox`** — 左右に分かれた選択(デュアルリストボックス)。
-  - 属性: `value=値`, `available-label=値`, `selected-label=値`, `move-all`, `max-items=値`, `match=contains|starts-with`, `reorderable`, `search-group`, `name=値`, `disabled`, `required`, `size=sm|md|lg`, `aria-label=値`
-  - イベント: `input`, `change`, `jimble-reorder`, `input`, `change`
 - **`jimble-date-input`** — 日付・日時・期間の入力。
-  - 属性: `value=値`, `min=値`, `max=値`, `placeholder=値`, `readonly`, `picker-only`, `range`, `time`, `months=数値`, `minute-step=数値`, `first-day-of-week=数値`, `open`, `name=値`, `disabled`, `required`, `size=sm|md|lg`, `aria-label=値`
-  - イベント: `type`, `input`, `change`, `input`, `change`
 - **`jimble-color-input`** — 色の入力。
-  - 属性: `value=値`, `placeholder=値`, `readonly`, `presets=値`, `alpha`, `open`, `name=値`, `disabled`, `required`, `size=sm|md|lg`, `aria-label=値`
-  - イベント: `type`, `input`, `change`, `input`, `change`
 - **`jimble-file-input`** — ファイルの添付。
-  - 属性: `accept=値`, `multiple`, `max-size=値`, `max-files=値`, `preview`, `name=値`, `disabled`, `required`, `size=sm|md|lg`, `aria-label=値`
-  - イベント: `input`, `change`, `jimble-reject`, `jimble-upload-start`, `jimble-upload-complete`, `jimble-upload-error`, `input`, `change`
-  - 状態: `:state(has-files)`, `:state(dragging)`
 - **`jimble-checkbox`** — チェックボックス。
-  - 属性: `indeterminate`, `checked`, `value=値`, `name=値`, `disabled`, `required`, `size=sm|md|lg`, `aria-label=値`
-  - スロット: (既定)
-  - イベント: `change`, `input`, `change`
 - **`jimble-radio-group`** — ラジオのグループ。
-  - 属性: `value=値`, `orientation=vertical|horizontal`, `appearance=default|segmented`, `name=値`, `disabled`, `required`, `size=sm|md|lg`, `aria-label=値`
-  - スロット: (既定)
-  - イベント: `input`, `change`, `input`, `change`
 - **`jimble-radio`** — ラジオ。
-  - 属性: `value=値`, `disabled`, `size=sm|md|lg`
-  - スロット: (既定)
-  - 状態: `:state(checked)`, `:state(disabled)`, `:state(segmented)`
-  - 説明: `radio-group` のページ
 - **`jimble-switch`** — オン/オフのスイッチ。
-  - 属性: `checked`, `value=値`, `name=値`, `disabled`, `required`, `size=sm|md|lg`, `aria-label=値`
-  - スロット: (既定)
-  - イベント: `change`, `input`, `change`
 - **`jimble-tree`**（試験的） — 開閉できる階層の一覧（WAI-ARIA の Tree View パターン）。
-  - 属性: `value=値`, `selection=none|single|multiple`, `checked-values=all|leaves`, `guides`, `name=値`, `disabled`, `required`, `size=sm|md|lg`, `aria-label=値`
-  - スロット: (既定)
-  - イベント: `input`, `change`, `jimble-selection-change`, `jimble-expand`, `jimble-collapse`, `input`, `change`
 - **`jimble-tree-item`**（試験的） — 木の項目。
-  - 属性: `label=値`, `value=値`, `expanded`, `lazy`, `disabled`
-  - スロット: (既定), `icon`, `end`
-  - 状態: `:state(expanded)`, `:state(selected)`, `:state(checked)`, `:state(mixed)`, `:state(disabled)`
-  - 説明: `tree` のページ
 
-### オーバーレイ
+### オーバーレイ（属性・イベント・Do / Don't は `references/overlays.md`）
 
 - **`jimble-dialog`** — モーダルダイアログ。
-  - 属性: `open`, `heading=値`, `size=sm|md|lg`, `alert`, `static-backdrop`, `hide-close-button`, `aria-label=値`
-  - スロット: (既定), `title`, `footer`
-  - イベント: `jimble-open`, `jimble-close-request`, `jimble-close`
 - **`jimble-drawer`** — 画面の端から出るモーダルのパネル(サイドモーダル・ドロワー・スライドパネル・ボトムシート)。
-  - 属性: `placement=end|start|top|bottom`, `open`, `heading=値`, `size=sm|md|lg`, `alert`, `static-backdrop`, `hide-close-button`, `aria-label=値`
-  - スロット: (既定), `title`, `footer`
-  - イベント: `jimble-open`, `jimble-close-request`, `jimble-close`
 - **`jimble-dropdown-menu`** — ドロップダウンメニュー(WAI-ARIA の menu button パターン)。
-  - 属性: `open`, `placement=bottom-start|bottom-end|top-start|top-end`, `label=値`
-  - スロット: `trigger`, (既定)
-  - イベント: `jimble-open`, `jimble-close`, `jimble-select`
 - **`jimble-menu-item`** — メニューの項目。
-  - 属性: `value=値`, `disabled`, `href=値`, `target=値`, `variant=default|danger`
-  - スロット: (既定), `prefix`, `submenu`
-  - 説明: `dropdown-menu` のページ
 - **`jimble-menu-separator`** — メニューの区切り線。
-  - 説明: `dropdown-menu` のページ
 - **`jimble-popover`**（試験的） — ボタンの近くに開く、操作できる小さなパネル（ポップオーバー）。
-  - 属性: `open`, `placement=bottom-start|bottom-end|top-start|top-end`, `heading=値`, `label=値`, `hide-close-button`
-  - スロット: `trigger`, (既定), `title`
-  - イベント: `jimble-open`, `jimble-close`
 - **`jimble-command-palette`**（試験的） — コマンドパレット。
-  - 属性: `open`, `label=値`, `placeholder=値`, `hotkey=値`, `load-delay=数値`, `load-min-length=数値`
-  - スロット: (既定)
-  - イベント: `jimble-select`, `jimble-open`, `jimble-close`, `jimble-search`, `jimble-load-error`
 - **`jimble-command`**（試験的） — コマンドパレットのコマンド 1 つ。
-  - 属性: `value=値`, `keywords=値`, `group=値`, `icon=値`, `shortcut=値`, `href=値`, `disabled`
-  - スロット: (既定)
-  - 説明: `command-palette` のページ
 - **`jimble-toast`** — 通知1件。
-  - 属性: `variant=info|success|warning|danger`, `duration=値`, `dismissible`
-  - スロット: (既定), `title`, `actions`
-  - イベント: `jimble-dismiss`
 - **`jimble-toast-region`** — 通知(`jimble-toast`)の置き場。
-  - 属性: `placement=top-start|top|top-end|bottom-start|bottom|bottom-end`
-  - スロット: `polite`, `assertive`
-  - 説明: `toast` のページ
 - **`jimble-tooltip`** — 囲んだ要素にマウスを重ねる、またはフォーカスすると、短い補足説明を出すツールチップ。
-  - 属性: `text=値`, `placement=top|bottom|left|right`, `multiline`, `delay=数値`, `disabled`, `open`
-  - スロット: (既定)
-  - イベント: `jimble-open`, `jimble-close`
 
 ## 必ず守ること（間違えやすい点）
 
@@ -362,7 +169,7 @@ import { toast } from '@hidemikimura/jimble-ui/toast'
 
 ### 4. 部品ごとの使い方（オーバーレイ・選択・通知など）
 
-**使う部品の参照ファイルを、書き始める前に読む**（`SKILL.md` と同じフォルダの `references/`）。注意書きと、そのまま使える例がある。
+**使う部品の参照ファイルを、書き始める前に読む**（`SKILL.md` と同じフォルダの `references/`）。注意書き、そのまま使える例、属性・スロット・イベントの一覧、部品ごとの Do / Don't（こうする・避ける。部品の選び方に迷ったら読む）がある。
 
 - **ダイアログ・ドロワー・ポップオーバー・コマンドパレット・ツールチップ・メニュー・通知** → `references/overlays.md`（結果・警告・エラー・空の状態を、どの部品で知らせるかもここ）。コマンドパレットは全部入りに含まれず、別に import する。ダイアログ・ドロワーは `heading` が必須。通知は要素を自分で置かず `JimbleUI.toast()`。
 - **セレクト・コンボボックス・左右分割の選択・木・日付・色・ファイル添付・コードエディタ** → `references/inputs.md`。コードエディタは全部入りに含まれず、別に import する。セレクトは最初の選択肢が自動で選ばれない。コンボボックスは自由入力が値にならず、`jimble-search` が出る。日付の値は文字列で、`jimble-input` に `type="date"` はない。
@@ -370,7 +177,8 @@ import { toast } from '@hidemikimura/jimble-ui/toast'
 - **独自の検証（`jimble-field` の `validate`）** → `references/form-validation.md`。属性ではなく JS のプロパティ。
 - **ルーター（SPA）** → `references/router.md`。`title` を必ず付ける。
 - **app-shell（サイドバー・ヘッダー）・一覧ページの骨格・テーマの CSS 変数** → `references/layout-theme.md`。
-- **部品ごとの Do / Don't**（こうする・避ける）→ `references/dos.md`。部品の選び方に迷ったら読む。
+- **ボタン・フィールド・入力欄・チェックボックス・ラジオ・スイッチの属性と Do / Don't** → `references/inputs.md`。
+- **ナビゲーション・タブ・パンくず・ページ見出し・レイアウト（`jimble-stack` / `jimble-grid`）の属性と Do / Don't** → `references/layout-theme.md`。
 - **Playwright での E2E テスト** → `references/testing.md`。操作の関数 `import { jimble } from '@hidemikimura/jimble-ui/testing'` を使う（`getByRole` の落とし穴もそこにある）。
 
 ### 5. ナビゲーション

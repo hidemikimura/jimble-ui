@@ -42,20 +42,25 @@ export interface DosAdvice {
 }
 export type ComponentDetail = Component & { page: string; dos: DosAdvice | null }
 
-/** references/dos.md から、ページ（`## 題名（\`jimble-名前\`）`）の Do / Don't を取り出す（設計書 §20） */
+/**
+ * references の「## Do / Don't」から、ページ（`### 題名（\`jimble-名前\`）`）の分を取り出す（設計書 §20）。
+ * Do / Don't は、種類ごとの reference（inputs.md など）の末尾にある
+ */
 export function dosFor(pkg: PackageData, page: string): DosAdvice | null {
-  const body = pkg.topics.find((t) => t.id === 'dos')?.body
-  if (!body) return null
-  const start = body.search(new RegExp(`^## .*\`jimble-${page}\``, 'm'))
-  if (start < 0) return null
-  const rest = body.slice(start)
-  const next = rest.slice(3).search(/^## /m)
-  const section = next < 0 ? rest : rest.slice(0, next + 3)
-  const list = (label: string) =>
-    [...(section.split(label)[1]?.split(/^\*\*/m)[0] ?? '').matchAll(/^- (.+)$/gm)].map(
-      (m) => m[1]!,
-    )
-  return { do: list('**Do**'), dont: list("**Don't**") }
+  const heading = new RegExp(`^### .*（\`jimble-${page}\`）$`, 'm')
+  for (const { body } of pkg.topics) {
+    const start = body.search(heading)
+    if (start < 0) continue
+    const rest = body.slice(start)
+    const next = rest.slice(4).search(/^#{2,3} /m)
+    const section = next < 0 ? rest : rest.slice(0, next + 4)
+    const list = (label: string) =>
+      [...(section.split(label)[1]?.split(/^\*\*/m)[0] ?? '').matchAll(/^- (.+)$/gm)].map(
+        (m) => m[1]!,
+      )
+    return { do: list('**Do**'), dont: list("**Don't**") }
+  }
+  return null
 }
 
 export function findComponent(pkg: PackageData, name: string): Component {

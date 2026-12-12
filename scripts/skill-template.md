@@ -50,7 +50,7 @@ import { toast } from '@hidemikimura/jimble-ui/toast'
 
 ## コンポーネント早見
 
-各要素の詳しい説明と例は `https://hidemikimura.github.io/jimble-ui/components/<名前>/`（`jimble-` を除いた名前。子の要素は「説明」に書いたページ）、または `npx @hidemikimura/jimble-ui component <名前>`。**（試験的）**の部品は、マイナーバージョンで属性・イベントが変わることがある。使ってよいが、更新したら変更点（CHANGELOG）を確かめる。**（非推奨）**の部品は、新しく書かない。
+1 要素 1 行の索引。**属性（候補値）・スロット・イベント・状態と Do / Don't は、見出しに書いた reference にある。使う部品の分を、書き始める前に読む**（属性を推測しない）。各要素の詳しい説明と例は `https://hidemikimura.github.io/jimble-ui/components/<名前>/`（`jimble-` を除いた名前。子の要素は reference の「説明」に書いたページ）、または `npx @hidemikimura/jimble-ui component <名前>`。**（試験的）**の部品は、マイナーバージョンで属性・イベントが変わることがある。使ってよいが、更新したら変更点（CHANGELOG）を確かめる。**（非推奨）**の部品は、新しく書かない。
 
 {{components}}
 
@@ -88,7 +88,7 @@ import { toast } from '@hidemikimura/jimble-ui/toast'
 
 ### 4. 部品ごとの使い方（オーバーレイ・選択・通知など）
 
-**使う部品の参照ファイルを、書き始める前に読む**（`SKILL.md` と同じフォルダの `references/`）。注意書きと、そのまま使える例がある。
+**使う部品の参照ファイルを、書き始める前に読む**（`SKILL.md` と同じフォルダの `references/`）。注意書き、そのまま使える例、属性・スロット・イベントの一覧、部品ごとの Do / Don't（こうする・避ける。部品の選び方に迷ったら読む）がある。
 
 - **ダイアログ・ドロワー・ポップオーバー・コマンドパレット・ツールチップ・メニュー・通知** → `references/overlays.md`（結果・警告・エラー・空の状態を、どの部品で知らせるかもここ）。コマンドパレットは全部入りに含まれず、別に import する。ダイアログ・ドロワーは `heading` が必須。通知は要素を自分で置かず `JimbleUI.toast()`。
 - **セレクト・コンボボックス・左右分割の選択・木・日付・色・ファイル添付・コードエディタ** → `references/inputs.md`。コードエディタは全部入りに含まれず、別に import する。セレクトは最初の選択肢が自動で選ばれない。コンボボックスは自由入力が値にならず、`jimble-search` が出る。日付の値は文字列で、`jimble-input` に `type="date"` はない。
@@ -96,7 +96,8 @@ import { toast } from '@hidemikimura/jimble-ui/toast'
 - **独自の検証（`jimble-field` の `validate`）** → `references/form-validation.md`。属性ではなく JS のプロパティ。
 - **ルーター（SPA）** → `references/router.md`。`title` を必ず付ける。
 - **app-shell（サイドバー・ヘッダー）・一覧ページの骨格・テーマの CSS 変数** → `references/layout-theme.md`。
-- **部品ごとの Do / Don't**（こうする・避ける）→ `references/dos.md`。部品の選び方に迷ったら読む。
+- **ボタン・フィールド・入力欄・チェックボックス・ラジオ・スイッチの属性と Do / Don't** → `references/inputs.md`。
+- **ナビゲーション・タブ・パンくず・ページ見出し・レイアウト（`jimble-stack` / `jimble-grid`）の属性と Do / Don't** → `references/layout-theme.md`。
 - **Playwright での E2E テスト** → `references/testing.md`。操作の関数 `import { jimble } from '@hidemikimura/jimble-ui/testing'` を使う（`getByRole` の落とし穴もそこにある）。
 
 ### 5. ナビゲーション

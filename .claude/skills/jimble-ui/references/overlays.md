@@ -142,3 +142,158 @@
   </jimble-button>
 </div>
 ```
+
+## 属性・スロット・イベント・状態
+
+各要素の詳しい説明と例は、ドキュメントの部品のページか `npx @hidemikimura/jimble-ui component <名前>`。
+
+- **`jimble-dialog`** — モーダルダイアログ。
+  - 属性: `open`, `heading=値`, `size=sm|md|lg`, `alert`, `static-backdrop`, `hide-close-button`, `aria-label=値`
+  - スロット: (既定), `title`, `footer`
+  - イベント: `jimble-open`, `jimble-close-request`, `jimble-close`
+- **`jimble-drawer`** — 画面の端から出るモーダルのパネル(サイドモーダル・ドロワー・スライドパネル・ボトムシート)。
+  - 属性: `placement=end|start|top|bottom`, `open`, `heading=値`, `size=sm|md|lg`, `alert`, `static-backdrop`, `hide-close-button`, `aria-label=値`
+  - スロット: (既定), `title`, `footer`
+  - イベント: `jimble-open`, `jimble-close-request`, `jimble-close`
+- **`jimble-dropdown-menu`** — ドロップダウンメニュー(WAI-ARIA の menu button パターン)。
+  - 属性: `open`, `placement=bottom-start|bottom-end|top-start|top-end`, `label=値`
+  - スロット: `trigger`, (既定)
+  - イベント: `jimble-open`, `jimble-close`, `jimble-select`
+- **`jimble-menu-item`** — メニューの項目。
+  - 属性: `value=値`, `disabled`, `href=値`, `target=値`, `variant=default|danger`
+  - スロット: (既定), `prefix`, `submenu`
+  - 説明: `dropdown-menu` のページ
+- **`jimble-menu-separator`** — メニューの区切り線。
+  - 説明: `dropdown-menu` のページ
+- **`jimble-popover`**（試験的） — ボタンの近くに開く、操作できる小さなパネル（ポップオーバー）。
+  - 属性: `open`, `placement=bottom-start|bottom-end|top-start|top-end`, `heading=値`, `label=値`, `hide-close-button`
+  - スロット: `trigger`, (既定), `title`
+  - イベント: `jimble-open`, `jimble-close`
+- **`jimble-command-palette`**（試験的） — コマンドパレット。
+  - 属性: `open`, `label=値`, `placeholder=値`, `hotkey=値`, `load-delay=数値`, `load-min-length=数値`
+  - スロット: (既定)
+  - イベント: `jimble-select`, `jimble-open`, `jimble-close`, `jimble-search`, `jimble-load-error`
+- **`jimble-command`**（試験的） — コマンドパレットのコマンド 1 つ。
+  - 属性: `value=値`, `keywords=値`, `group=値`, `icon=値`, `shortcut=値`, `href=値`, `disabled`
+  - スロット: (既定)
+  - 説明: `command-palette` のページ
+- **`jimble-toast`** — 通知1件。
+  - 属性: `variant=info|success|warning|danger`, `duration=値`, `dismissible`
+  - スロット: (既定), `title`, `actions`
+  - イベント: `jimble-dismiss`
+- **`jimble-toast-region`** — 通知(`jimble-toast`)の置き場。
+  - 属性: `placement=top-start|top|top-end|bottom-start|bottom|bottom-end`
+  - スロット: `polite`, `assertive`
+  - 説明: `toast` のページ
+- **`jimble-tooltip`** — 囲んだ要素にマウスを重ねる、またはフォーカスすると、短い補足説明を出すツールチップ。
+  - 属性: `text=値`, `placement=top|bottom|left|right`, `multiline`, `delay=数値`, `disabled`, `open`
+  - スロット: (既定)
+  - イベント: `jimble-open`, `jimble-close`
+
+## Do / Don't
+
+部品ごとの、こうする（Do）と、避ける（Don't）。ドキュメントの各部品のページの「Do / Don't」と同じ内容。
+
+### Dialog（`jimble-dialog`）
+
+**Do**
+
+- 確認・短い入力など、ほかの操作を止めて答えてほしいときに使う。
+- `heading` を必ず付ける。
+- 削除の確認など、答えが必須のものは `alert` にし、安全な側のボタンに `autofocus` を付ける。
+- 閉じるボタンには `data-dialog-close` を付ける（JavaScript なしで閉じる）。
+
+**Don't**
+
+- 長いフォームや、一覧を見ながらの編集に使う。それは `jimble-drawer` か、別のページ。
+- ダイアログの上に、さらにダイアログを重ねる。
+- 閉じる前の確認を、`jimble-close-request` の `preventDefault()` 以外の方法で作る。
+
+### Dropdown Menu（`jimble-dropdown-menu`）
+
+**Do**
+
+- その場の操作（編集・複製・削除）を、ボタン 1 つにまとめる（行ごとの操作など）。
+- トリガーは `slot="trigger"` の `jimble-button`。アイコンだけなら `aria-label` を付ける。
+- 危険な項目は `variant="danger"` にし、区切り線で離す。
+- 選ばれた項目は、メニュー自身の `jimble-select`（`detail.value`）で受ける。
+
+**Don't**
+
+- 値を選ばせる（フォームの入力）のに使う。それは `jimble-select`。
+- ページの移動（ナビゲーション）を、メニューの項目に詰め込む。
+- よく使う操作 1 つを、メニューの中だけに隠す。
+
+### Toast（`jimble-toast`）
+
+**Do**
+
+- 保存した・送信したなど、操作の結果を短く知らせる（`JimbleUI.toast()`）。
+- 失敗には `variant: 'danger'` を使う（自動では消えない）。
+- 取り消しなどの操作を付けるときは `action` を渡す。
+
+**Don't**
+
+- `jimble-toast` の要素を、自分でページに置く。
+- 読み終える前に消えては困る、大事な情報を通知だけで伝える（画面内の `jimble-alert` にも出す）。
+- 1 回の操作で、通知を何個も続けて出す。
+
+### Drawer（`jimble-drawer`）
+
+**Do**
+
+- 絞り込みの条件・1 件の詳細・編集など、一覧を離れずに開く大きめのパネルに使う。
+- `heading` を必ず付ける。位置は `placement`、幅は `size`。
+- 操作のボタンは `slot="footer"` に置く（スクロールしても見える）。
+
+**Don't**
+
+- 確認など短い問いに使う。それは `jimble-dialog`。
+- 開いたまま背面を操作させる前提にする（モーダル。非モーダルは未対応）。
+- ページの主な内容を、ドロワーの中だけに置く。
+
+### Tooltip（`jimble-tooltip`）
+
+**Do**
+
+- アイコンだけのボタンなどに、短い補足を添える。
+- フォーカスできる要素（`jimble-button`、ネイティブの `button`・`a`）を 1 つだけ囲む。
+- 補足が長いときは `multiline`。
+
+**Don't**
+
+- 入力欄の説明に使う。それは `jimble-field` の `hint`。
+- ボタンの名前の代わりにする（アイコンだけのボタンの名前は `aria-label`）。
+- 操作や重要な情報を、ツールチップの中だけに置く（マウスを重ねないと見えない）。
+
+### Popover（`jimble-popover`）
+
+**Do**
+
+- 絞り込みの条件・その場での確認・表示の設定など、1 つの作業で完結する中身を入れる。
+- `heading` か `label` で、パネルの名前を付ける。
+- 中の操作が終わったら閉じるボタンには `data-popover-close` を付ける（トリガーへフォーカスが戻る）。
+- 削除の確認では、安全な側のボタンに `autofocus` を付ける。
+
+**Don't**
+
+- 操作の一覧を並べる。それは `jimble-dropdown-menu`。
+- 長いフォームや、ほかの操作を止めて答えてほしい確認に使う。それは `jimble-dialog` / `jimble-drawer`。
+- ポップオーバーの中に、さらにポップオーバーを入れる（中のセレクト・コンボボックスはよい）。
+- 補足の文字だけを出すのに使う。それは `jimble-tooltip`。
+
+### Command Palette（`jimble-command-palette`）
+
+**Do**
+
+- ページの移動と、よく使う操作を、名前で探せるようにする（管理画面に 1 つ）。
+- `keywords` に読みや別名を書く（「ちゅうもん」「受注」で「注文の一覧」が見つかる）。
+- `group` でページと操作を分ける。開いた直後に出る並びを、よく使う順にする。
+- ショートカットで開くなら `hotkey="mod+k"` を付け、画面のどこかに開くボタンも置く。
+
+**Don't**
+
+- 値を選ぶ入力欄として使う。それは `jimble-select` / `jimble-combobox`。
+- その場の数個の操作に使う。それは `jimble-dropdown-menu`。
+- 1 つの画面に 2 つ以上置く（置くなら `label` で名前を変える）。
+- 画面にあるボタンやメニューでしかできない操作を、パレットだけに置く（パレットは近道。元の操作も残す）。

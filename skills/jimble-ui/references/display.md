@@ -126,3 +126,340 @@
   }
 </script>
 ```
+
+## 属性・スロット・イベント・状態
+
+各要素の詳しい説明と例は、ドキュメントの部品のページか `npx @hidemikimura/jimble-ui component <名前>`。
+
+- **`jimble-card`** — 関連する情報をまとめる面。
+  - 属性: `sticky-footer`, `sticky-header`
+  - スロット: (既定), `header`, `footer`
+  - 状態: `:state(stuck-header)`, `:state(stuck-footer)`
+- **`jimble-badge`** — 状態やカテゴリを示す小さなラベル。
+  - 属性: `variant=neutral|primary|success|warning|danger|info`, `size=sm|md`, `dot`
+  - スロット: (既定), `prefix`
+- **`jimble-avatar`**（試験的） — 人（担当者・作成者・ユーザー）を、画像か頭文字の小さな丸で示す。
+  - 属性: `name=値`, `src=値`, `size=sm|md|lg`, `shape=circle|square`, `decorative`
+- **`jimble-avatar-group`**（試験的） — アバターを重ねて並べる。
+  - 属性: `max=数値`, `label=値`
+  - スロット: (既定)
+  - 説明: `avatar` のページ
+- **`jimble-tag`**（試験的） — もの・条件に付ける、外せる名札（絞り込みの条件・付けたラベル・選んだ宛先）。
+  - 属性: `value=値`, `removable`, `size=sm|md`
+  - スロット: (既定)
+  - イベント: `jimble-remove`
+- **`jimble-tag-group`**（試験的） — タグを折り返して並べる。
+  - 属性: `label=値`
+  - スロット: (既定)
+  - 説明: `tag` のページ
+- **`jimble-alert`** — ページ内の通知。
+  - 属性: `variant=info|success|warning|danger`, `dismissible`
+  - スロット: (既定), `title`, `icon`, `actions`
+  - イベント: `jimble-dismiss`
+- **`jimble-banner`**（試験的） — 画面のいちばん上に、幅いっぱいで出す知らせ（保守の予定・契約の期限切れ・障害など、アプリ全体に関わること）。
+  - 属性: `variant=info|warning|danger`, `dismissible`
+  - スロット: (既定), `icon`, `actions`
+  - イベント: `jimble-dismiss`
+- **`jimble-spinner`** — 読み込み中を示すスピナー。
+  - 属性: `size=sm|md|lg`, `variant=current|primary`, `label=値`, `decorative`
+- **`jimble-progress`**（試験的） — 処理の進み具合を、横の棒で示す（ファイルの取り込み・一括の処理・設定の完了の度合い）。
+  - 属性: `value=値`, `max=数値`, `label=値`, `variant=primary|success|warning|danger`, `size=sm|md`, `show-value`
+  - 状態: `:state(indeterminate)`
+- **`jimble-skeleton`**（試験的） — 読み込み中に、あとから出る内容と同じ形の、仮の面を出す（表の行・カード・文章）。
+  - 属性: `variant=text|rect|circle`, `lines=数値`
+- **`jimble-empty-state`**（試験的） — 表示するものがないことを伝え、次の一歩を示す（空の一覧・検索の結果なし・まだ作っていない）。
+  - 属性: `heading=値`, `description=値`, `level=数値`
+  - スロット: `icon`, `title`, `description`, `actions`, (既定)
+- **`jimble-stepper`** — 段階を踏む入力（予約の登録など）の、今の位置と進み具合を見せる。
+  - 属性: `value=値`, `orientation=horizontal|vertical`, `size=sm|md`, `navigable`, `label=値`
+  - スロット: (既定)
+  - イベント: `jimble-step-change`
+- **`jimble-step`** — ステッパーの 1 段階。
+  - 属性: `value=値`, `error`, `disabled`
+  - スロット: (既定), `description`
+  - 状態: `:state(vertical)`
+- **`jimble-icon`** — アイコン。
+  - 属性: `name=値`, `size=sm|md|lg|xl`, `label=値`
+- **`jimble-table`** — データテーブル。
+  - 属性: `label=値`, `sticky-header`, `striped`, `no-empty`, `loading`, `selectable`, `row-height=数値`, `row-key=値`
+  - スロット: (既定), `empty`
+  - イベント: `jimble-sort`, `jimble-selection-change`
+  - 状態: `:state(virtual)`, `:state(empty)`
+- **`jimble-table-header`** — 表の見出し行のまとまり（rowgroup）。
+  - スロット: (既定)
+  - 説明: `table` のページ
+- **`jimble-table-body`** — 表の本体の行のまとまり（rowgroup）。
+  - スロット: (既定)
+  - 説明: `table` のページ
+- **`jimble-table-row`** — 表の行（row）。
+  - 属性: `selected`, `value=値`
+  - スロット: (既定)
+  - 説明: `table` のページ
+- **`jimble-table-head-cell`** — 表の見出しセル（columnheader）。
+  - 属性: `align=start|center|end`, `sortable`, `sort=ascending|descending|none`, `colspan=数値`, `key=値`
+  - スロット: (既定)
+  - イベント: `jimble-sort`
+  - 説明: `table` のページ
+- **`jimble-table-cell`** — 表のセル（cell）。
+  - 属性: `align=start|center|end`, `header`, `colspan=数値`
+  - スロット: (既定)
+  - 説明: `table` のページ
+- **`jimble-description-list`** — 項目名と値の一覧（詳細画面など）。
+  - 属性: `layout=horizontal|vertical`
+  - スロット: (既定)
+- **`jimble-description-item`** — 一覧の 1 項目。
+  - 属性: `label=値`
+  - スロット: (既定), `label`
+  - 説明: `description-list` のページ
+- **`jimble-pagination`** — ページネーション。
+  - 属性: `page=数値`, `total-pages=値`, `total=値`, `page-size=数値`, `sibling-count=数値`, `href-template=値`, `size=sm|md|lg`, `label=値`
+  - イベント: `jimble-page-change`
+- **`jimble-kanban`** — カンバンボード。
+  - 属性: `label=値`, `readonly`
+  - スロット: (既定)
+  - イベント: `jimble-card-move`
+- **`jimble-kanban-column`** — カンバンの列。
+  - 属性: `value=値`, `heading=値`
+  - スロット: (既定), `actions`, `empty`
+  - 状態: `:state(over)`
+  - 説明: `kanban` のページ
+- **`jimble-kanban-card`** — カンバンのカード。
+  - 属性: `value=値`, `label=値`, `locked`
+  - スロット: (既定)
+  - 状態: `:state(moving)`, `:state(dragging)`, `:state(locked)`
+  - 説明: `kanban` のページ
+
+## Do / Don't
+
+部品ごとの、こうする（Do）と、避ける（Don't）。ドキュメントの各部品のページの「Do / Don't」と同じ内容。
+
+### Badge（`jimble-badge`）
+
+**Do**
+
+- 状態（新規・発送済み）やカテゴリを、短い言葉で示す。
+- 意味に合う `variant` を選ぶ（success = 完了、warning = 注意、danger = 失敗、info = 情報）。
+- 表の中では `size="sm"` を使い、行の高さをそろえる。
+
+**Don't**
+
+- 文字のないバッジを置き、色だけで意味を伝える。
+- 押せるもの（ボタン・リンク）の代わりに使う。バッジは操作できない。
+- `--jimble-badge-bg` などで色を変えたとき、文字とのコントラスト（4.5:1）を確かめない。
+
+### Avatar（`jimble-avatar`）
+
+**Do**
+
+- `name` に、その人の名前を書く（頭文字と、読み上げる名前になる）。
+- 名前の文字を隣に並べるときは、アバターに `decorative` を付ける（同じ名前を 2 回読ませない）。
+- 担当者など、何人かを並べるときは `jimble-avatar-group` に入れ、`label` で何の人たちかを書く。
+- 組織やプロジェクトは `shape="square"` にして、人と区別する。
+
+**Don't**
+
+- アバターだけを、押せるボタンやリンクにする（包む `button` / `a` に、名前を含む文字か `aria-label` を付ける）。
+- 色で人やグループを区別させる（名前か文字で区別する）。
+- 状態（在席・権限など）を、アバターの見た目だけで伝える。
+
+### Tag（`jimble-tag`）
+
+**Do**
+
+- 絞り込みの条件・付けたラベル・選んだ宛先など、利用者が付けたり外したりするものに使う。
+- 何人か・いくつかを並べるときは `jimble-tag-group` に入れ、`label` で何の並びかを書く（最後のタグを外したときのフォーカスの行き先にもなる）。
+- サーバーが外すのを断ったときは、`jimble-remove` を `preventDefault()` して残し、理由を伝える。
+- ラベルは短くする（長いと省略される）。条件なら「地域: 東京」のように、何の条件か分かるように書く。
+
+**Don't**
+
+- 状態（公開中・期限切れ）を示すのに使う。それは `jimble-badge`。
+- タグを押して別のページへ移動させる（タグはボタンでもリンクでもない。移動はリンクを置く）。
+- 外したことを、色の変化だけで伝える（外したタグは消え、必要なら文字で知らせる）。
+
+### Card（`jimble-card`）
+
+**Do**
+
+- 関連する情報（1 件の詳細、フォームの 1 まとまり）を 1 つの面にまとめる。
+- 見出しは `slot="header"`、操作は `slot="footer"` に置く。
+- 長いフォームでは `sticky-footer` で、保存のボタンを画面の下に見せ続ける。
+
+**Don't**
+
+- カードの中に、さらにカードを入れ子にする。区切りは見出しや余白で表す。
+- カード全体をリンクやボタンにする（中のリンクと操作が押しにくくなる）。
+- 余白をそろえるためだけに使う。並べ方は `jimble-stack` / `jimble-grid`。
+
+### Alert（`jimble-alert`）
+
+**Do**
+
+- ページの中で、状況を伝え続ける必要があること（入力の誤りの要約、期限が近い、権限がない）に使う。
+- `variant`（info / success / warning / danger）を、内容の重さに合わせて選ぶ。
+- 見出しは `slot="title"`、関連する操作は `slot="actions"` に置く。
+- 読んだら不要になるものだけ `dismissible` にする。
+
+**Don't**
+
+- 一時的な結果（保存しました）に使う。それは通知（`JimbleUI.toast()`）。
+- 色だけで重さを伝える。本文に、何が起きたか・どうすればよいかを書く。
+- 1 画面に何個も並べる。まとめて 1 つにする。
+
+### Banner（`jimble-banner`）
+
+**Do**
+
+- 保守の予定・契約の期限・障害など、アプリ全体に関わることだけに使う。
+- `jimble-app-shell` の中では `slot="banner"` に置く（ヘッダーの上に、幅いっぱいで出る）。
+- 1 文で、何が起きているかと、次にすることを書く。詳しい説明はリンクの先に置く。
+- 状況が終わったら（保守が済んだら）、バナーを外す。
+
+**Don't**
+
+- ページの一部への知らせや、入力の誤りに使う。それは `jimble-alert`。
+- 操作の結果（保存しました）に使う。それは通知（`JimbleUI.toast()`）。
+- バナーを何本も重ねる（1 つにまとめるか、いちばん重いものだけを出す）。
+- 閉じたら二度と出ないようにしたい知らせを、`dismissible` だけで済ませる（閉じたことを覚えるのはアプリの役目）。
+
+### Pagination（`jimble-pagination`）
+
+**Do**
+
+- 一覧の下に置き、ページを移動させる。全件数は `total` と `page-size` で渡す。
+- サーバーで描くページでは `href-template`（`?page={page}`）でリンクにする。
+- JavaScript で描き直すときは `jimble-page-change` を受け、`page` を変える。
+
+**Don't**
+
+- 数件しかない一覧に置く（1 ページで足りるなら出さない）。
+- 1 ページに複数置くとき、`label` で名前を変えない。
+- ページを変えたあと、一覧の先頭へフォーカスやスクロールを戻さない。
+
+### Table（`jimble-table`）
+
+**Do**
+
+- 行と列に意味のあるデータ（注文の一覧など）に使い、表に `label` を付ける。
+- 数値の列は `align="end"`。並べ替えは見出しに `sortable` を付け、`jimble-sort` を受けて、アプリが並べ替える。
+- 行を選ばせるときは `selectable`（行に `value`）。数千行を超えるときは `columns` / `rows` プロパティで渡す。
+
+**Don't**
+
+- `<table>` を書いて、見た目を jimble-table に似せる。
+- チェックボックスの列を自分で作る（`selectable` を使う）。
+- セルの `width` で列の幅を決めようとする（`--jimble-table-columns`）。
+
+### Description List（`jimble-description-list`）
+
+**Do**
+
+- 詳細画面で、項目名と値の組を並べる（氏名・メールアドレス・状態）。
+- 項目名は `label` 属性、値は中身に書く。値にはリンクやバッジを置ける。
+- 関連する組ごとに、カードなどでまとめる。
+
+**Don't**
+
+- 行と列の両方に意味があるデータ（一覧）に使う。それは `jimble-table`。
+- 入力欄を並べてフォームにする。それは `jimble-field`。
+- 値が空の項目を、何も書かずに置く。「未設定」などと書く。
+
+### Spinner（`jimble-spinner`）
+
+**Do**
+
+- 読み込みに時間がかかる場所に置く（`role="status"` で「読み込み中」を伝える）。
+- すぐ隣に「読み込み中…」の文字があるときは `decorative` にする。
+- 形が決まっている内容なら、読み込み後と同じ大きさの場所を空けておく。
+
+**Don't**
+
+- ボタンの処理中に使う。それは `jimble-button` の `loading`。
+- 1 画面に何個も同時に回す。
+- 終わったあとも置いたままにする。
+
+### Icon（`jimble-icon`）
+
+**Do**
+
+- ボタンやナビゲーションの項目に、文字と一緒に添える。
+- 意味を持つアイコン（文字のない状態の印）だけ `label` を付ける。
+- `name` は、ドキュメントのアイコンの一覧にあるものだけを使う。
+
+**Don't**
+
+- 文字の隣のアイコンに `label` を付ける（読み上げが二重になる）。
+- アイコンだけのボタンで、名前（`aria-label`）をボタンに付け忘れる。
+- 一覧にない名前を推測で書く（何も表示されない）。
+
+### Kanban（`jimble-kanban`）
+
+**Do**
+
+- 状態の列（未着手・進行中・完了）の間でカードを動かす作業の管理に使う。
+- カードを動かす直前の `jimble-card-move` を受けて、サーバーが断ったら `preventDefault()` で取り消す。
+- 並びは `board` で読む。動かせないカードは `locked`。
+
+**Don't**
+
+- 順番のない一覧の表示に使う。それは `jimble-table` か `jimble-grid`。
+- マウスのドラッグだけで動かせると考える（キーボードとボタンでも動く。説明を消さない）。
+- カードの状態を、部品の外に二重に持つ（動かすと、要素そのものが入れ替わる）。
+
+### Stepper（`jimble-stepper`）
+
+**Do**
+
+- 段階を踏む入力（登録・予約）で、今どこにいて、あと何段階かを示す。
+- 今の段階は `value` で渡し、変えるのはアプリ（`navigable` なら `jimble-step-change` を受けて変える）。
+- 誤りのある段階には `error` を付ける。
+
+**Don't**
+
+- ページ内のタブの代わりに使う。それは `jimble-tabs`。
+- 部品が `value` を自動で進めると考える。
+- 段階を 7 つ以上に増やす。まとめるか、ページを分ける。
+
+### Progress（`jimble-progress`）
+
+**Do**
+
+- 取り込み・一括の処理など、数秒以上かかり、進み具合が分かる処理に使う。
+- `label` か `aria-label` で、何の進み具合かを伝える。
+- 終わりが分からないときは `value` を付けない（不確定）。分かるようになったら `value` を渡す。
+- 失敗したら `variant="danger"` にし、理由を `jimble-alert` などで画面に出す。
+
+**Don't**
+
+- 数秒で終わる処理に使う。それは `jimble-spinner`（ボタンなら `loading`）。
+- 進み具合と関係のない値（使用量・評価）を、棒で見せるために使う。
+- 色だけで成功・失敗を伝える。
+
+### Skeleton（`jimble-skeleton`）
+
+**Do**
+
+- 一覧・カード・文章など、形の決まった内容の読み込み中に、同じ形で置く。
+- 包む要素に `aria-busy="true"` を付け、読み込み中であることは `jimble-spinner` や文字で伝える。
+- あとから出る内容と、大きさ（行の数・高さ）をそろえる。
+
+**Don't**
+
+- 読み込み中であることを、仮の表示だけで伝えようとする（読み上げには出ない）。
+- 長く終わらない処理や、失敗したあとも出し続ける。
+- 形の分からない内容に、適当な形で置く。それは `jimble-spinner`。
+
+### Empty State（`jimble-empty-state`）
+
+**Do**
+
+- 空の一覧・検索の結果なしで、何がないか（`heading`）と、次にすること（`description`）を書く。
+- 最初の 1 件を作る、条件を外すなど、次の一歩を `slot="actions"` に置く。
+- 見出しのレベル（`level`）を、置いた場所の見出しの構造に合わせる。
+- 表が空のときは、`jimble-table` の `slot="empty"` に置く（見出しの行は残る）。
+
+**Don't**
+
+- 「データがありません」とだけ書き、理由や次にすることを書かない。
+- 読み込み中や、エラーのときに使う。それは `jimble-skeleton` / `jimble-spinner`、`jimble-alert`。
+- 表が空のとき、空の行を自分で作って「0 件」と書く（表の `empty` スロットを使う）。

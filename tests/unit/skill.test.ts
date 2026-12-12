@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { dosNames } from '../../scripts/lib/dos.ts'
 import { loadElements } from '../../scripts/lib/manifest.ts'
 
 const root = resolve(import.meta.dirname, '../..')
@@ -43,6 +44,39 @@ describe('skill(AI 向けの使い方)', () => {
 
   it('全部の要素が「コンポーネント早見」に載っている', () => {
     for (const e of elements) expect(main, e.tagName).toContain(`**\`${e.tagName}\`**`)
+  })
+
+  it('早見は 1 要素 1 行の索引で、属性の一覧は、見出しに書いた reference にある', () => {
+    expect(main).not.toMatch(/^ {2}- 属性: /m)
+    const groups = [
+      ...main.matchAll(
+        /^### .+（属性・イベント・Do \/ Don't は `references\/([\w-]+\.md)`）\n\n((?:- .+\n)+)/gm,
+      ),
+    ]
+    expect(groups.map((g) => g[1])).toEqual([
+      'layout-theme.md',
+      'display.md',
+      'inputs.md',
+      'overlays.md',
+    ])
+    for (const [, ref, list] of groups) {
+      const body = read(`skills/jimble-ui/references/${ref}`)
+      for (const [, tag] of list!.matchAll(/^- \*\*`(jimble-[\w-]+)`\*\*/gm))
+        expect(body, `${tag} → ${ref}`).toContain(`- **\`${tag}\`**`)
+    }
+    const button = read('skills/jimble-ui/references/inputs.md')
+    expect(button).toContain('  - 属性: `variant=primary|secondary|danger|ghost`')
+  })
+
+  it("Do / Don't は、すべてのページの分が、どれか 1 つの reference にある", () => {
+    for (const page of dosNames()) {
+      const found = refNames.filter((n) =>
+        new RegExp(`^### .*（\`jimble-${page}\`）$`, 'm').test(
+          read(`skills/jimble-ui/references/${n}`),
+        ),
+      )
+      expect(found, page).toHaveLength(1)
+    }
   })
 
   it('展開されていないプレースホルダーが無い', () => {

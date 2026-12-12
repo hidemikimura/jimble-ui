@@ -1,6 +1,6 @@
 <!-- 生成物: scripts/gen-skill.ts が scripts/skill-template.md・scripts/skill-references・custom-elements.json・site/examples から作る。直接編集しない。 -->
 
-# app-shell とテーマ
+# 枠組み（app-shell・ナビゲーション・タブ・ルーター・レイアウト）とテーマ
 
 管理画面の骨格（app-shell）と、テーマ（CSS 変数）の詳細。
 
@@ -268,3 +268,175 @@ npm では `import '@hidemikimura/jimble-ui/themes/ocean.css'`。テーマの上
   ></jimble-page-header>
 </jimble-app-shell>
 ```
+
+## 属性・スロット・イベント・状態
+
+各要素の詳しい説明と例は、ドキュメントの部品のページか `npx @hidemikimura/jimble-ui component <名前>`。
+
+- **`jimble-app-shell`** — 管理画面の枠組み: 上部のヘッダー、左のサイドバー、本文。
+  - 属性: `sidebar-open`, `sidebar-collapsible`, `sidebar-collapsed`
+  - スロット: `banner`, `header`, `sidebar`, (既定)
+  - イベント: `jimble-open`, `jimble-close`, `jimble-sidebar-toggle`
+- **`jimble-sidebar-nav`** — サイドバーのナビゲーション。
+  - 属性: `label=値`, `compact`
+  - スロット: (既定)
+- **`jimble-nav-item`** — ナビゲーションの項目（リンク）。
+  - 属性: `href=値`, `current`, `target=値`
+  - スロット: (既定), `icon`
+  - 状態: `:state(current)`
+  - 説明: `sidebar-nav` のページ
+- **`jimble-nav-group`** — 折りたためる項目のまとまり（disclosure パターン）。
+  - 属性: `label=値`, `open`
+  - スロット: (既定), `icon`
+  - イベント: `jimble-open`, `jimble-close`
+  - 状態: `:state(flat)`
+  - 説明: `sidebar-nav` のページ
+- **`jimble-page-header`** — ページの見出し領域。
+  - 属性: `heading=値`, `description=値`, `level=数値`
+  - スロット: `breadcrumb`, `title`, `description`, `actions`, (既定)
+- **`jimble-breadcrumb`** — パンくずリスト。
+  - 属性: `label=値`
+  - スロット: (既定)
+- **`jimble-breadcrumb-item`** — パンくずの 1 項目。
+  - 属性: `href=値`, `current`
+  - スロット: (既定)
+  - 説明: `breadcrumb` のページ
+- **`jimble-tabs`** — タブ。
+  - 属性: `value=値`, `activation=auto|manual`, `orientation=horizontal|vertical`, `label=値`
+  - スロット: (既定), `tab`
+  - イベント: `jimble-tab-change`
+- **`jimble-tab`** — タブ 1 つ。
+  - 属性: `value=値`, `disabled`
+  - スロット: (既定)
+  - 状態: `:state(selected)`
+  - 説明: `tabs` のページ
+- **`jimble-tab-panel`** — タブのパネル。
+  - 属性: `value=値`
+  - スロット: (既定)
+  - 説明: `tabs` のページ
+- **`jimble-router`** — シングルページアプリのルーター（Navigation API を使う）。
+  - 属性: `scroll-container=値`, `no-chunk-reload`, `busy`
+  - スロット: (既定)
+  - イベント: `jimble-route-loading`, `jimble-route-change`, `jimble-route-error`
+- **`jimble-stack`**（試験的） — 子の要素を、同じ間隔で縦（または横）に並べる。
+  - 属性: `direction=vertical|horizontal`, `gap=数値`, `align=値`, `justify=start|center|end|between`, `wrap`
+  - スロット: (既定)
+- **`jimble-grid`**（試験的） — 子の要素を、同じ間隔の格子に並べる。
+  - 属性: `columns=数値`, `min-column-width=値`, `gap=数値`
+  - スロット: (既定)
+
+## Do / Don't
+
+部品ごとの、こうする（Do）と、避ける（Don't）。ドキュメントの各部品のページの「Do / Don't」と同じ内容。
+
+### App Shell（`jimble-app-shell`）
+
+**Do**
+
+- 管理画面の外枠（ヘッダー・サイドバー・本文）として、ページに 1 つだけ置く。
+- サイドバーには `jimble-sidebar-nav` を、ヘッダーにはサービス名とユーザーの操作を置く。
+- 項目が多いときは `sidebar-collapsible` で、アイコンだけの細い表示に切り替えられるようにする（項目には `slot="icon"` のアイコン）。
+
+**Don't**
+
+- 本文の中に `<main>` を自分で書く。app-shell が main ランドマークを持つ。
+- ログイン画面など、ナビゲーションのないページに使う（テンプレートの `login` を参照）。
+- ヘッダーの色を暗くするとき、文字・アイコン・hover・フォーカスの色を変え忘れる（文字 4.5:1、アイコン 3:1）。
+
+### Sidebar Nav（`jimble-sidebar-nav`）
+
+**Do**
+
+- `jimble-app-shell` の `slot="sidebar"` に置き、画面の主な行き先を並べる。
+- 今のページの項目に `current` を付ける（どれが今かは、アプリが決める）。
+- 項目には `slot="icon"` のアイコンを付ける（細い表示でもわかる）。関連する項目は `jimble-nav-group` でまとめる。
+
+**Don't**
+
+- その場の操作（保存・削除）を項目にする。それはボタン。
+- 階層を 3 段以上に深くする。
+- 2 つ以上置くとき、`label` で名前を変えない。
+
+### Page Header（`jimble-page-header`）
+
+**Do**
+
+- ページの先頭に置き、見出し（`heading`）・説明（`description`）・パンくず・操作をまとめる。
+- そのページの主な操作（新規作成・編集）を `slot="actions"` に置く。
+- 見出しの段階がページの構成と合わないときは `level` で変える。
+
+**Don't**
+
+- 1 ページに何個も置く。中の区切りは、カードの見出しなどで表す。
+- 操作のボタンを 3 つ以上並べる。残りはメニュー（`jimble-dropdown-menu`）にまとめる。
+- `heading` を空のままにする。
+
+### Tabs（`jimble-tabs`）
+
+**Do**
+
+- 同じ対象の情報を、見る観点で分ける（注文の商品・履歴）。
+- `jimble-tab` と `jimble-tab-panel` を、同じ `value` で対応させる。タブのまとまりに `label` を付ける。
+- 切り替えを URL に残したいときは、`jimble-tab-change` を受けて URL を変える。
+
+**Don't**
+
+- 段階を踏む入力に使う。それは `jimble-stepper`。
+- ページの移動（別の画面へのリンク）をタブにする。それは `jimble-sidebar-nav` などのナビゲーション。
+- タブを 7 つ以上並べる。
+
+### Breadcrumb（`jimble-breadcrumb`）
+
+**Do**
+
+- 階層のあるページで、上の階層へ戻る道筋を示す（`jimble-page-header` の `slot="breadcrumb"`）。
+- 最後の項目（今のページ）には `href` を付けず、`current` を付ける。
+- 1 ページに複数のナビゲーションがあるときは、`label` で名前を変える。
+
+**Don't**
+
+- 階層の浅いページ（ダッシュボードだけ）に置く。
+- 画面の履歴（直前に見たページ）を並べる。パンくずは場所の階層。
+- 今のページの項目をリンクにする。
+
+### Router（`jimble-router`）
+
+**Do**
+
+- 1 つの HTML で画面を切り替える管理画面（SPA）に使う。`routes` プロパティで道筋を渡す。
+- 道筋ごとに `title` を付ける（読み上げとブラウザの履歴に使われる）。
+- 画面に要るデータは `load` で読み、読み込み中・失敗を `jimble-route-loading` / `jimble-route-error` で扱う。
+
+**Don't**
+
+- 1 つのドキュメントに、ルーターを 2 つ置く。
+- リンクの代わりに、ボタンの `onclick` で移動させる（ふつうの `<a href>` がそのまま使える）。
+- サーバーで描く複数のページ（ふつうの Web サイト）に使う。
+
+### Stack（`jimble-stack`）
+
+**Do**
+
+- フォームの項目・ボタンの並び・カードの中身を、同じ間隔で縦・横に並べる。
+- 間隔は `gap`（4px の何倍か）で決める。2 = ボタンの並び、4 = フォームの項目、6 = まとまりの間。
+- 見出しと操作を両端に分けるときは `direction="horizontal"` と `justify="between"`。
+
+**Don't**
+
+- `style` の `margin` や `gap` を場所ごとに書いて、間隔をばらばらにする。
+- 格子（列のそろった並び）に使う。それは `jimble-grid`。
+- リストの意味を期待する（必要なら外側に `<ul>`）。
+
+### Grid（`jimble-grid`）
+
+**Do**
+
+- カードの一覧・数字のカード・2 列のフォームを、同じ間隔の格子に並べる。
+- 画面の幅で列の数を変えるときは `min-column-width`（狭い画面では 1 列になる）。
+- 間隔は `gap`（4px の何倍か）で、ほかの場所とそろえる。
+
+**Don't**
+
+- 行と列に意味のあるデータ（一覧）に使う。それは `jimble-table`。
+- `style` の `display: grid; gap: 12px` を場所ごとに書いて、間隔をばらばらにする。
+- 並べるだけの `jimble-grid` に、リストや見出しの意味を期待する（必要なら外側に `<ul>` や `<section>`）。
