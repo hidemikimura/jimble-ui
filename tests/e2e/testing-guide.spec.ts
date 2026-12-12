@@ -176,14 +176,20 @@ test('コードエディタ: クリックして、日本語は insertText、{{ �
   await expect(page.locator('#ce')).toHaveJSProperty('value', 'こんにちは {{customer_name}}')
 })
 
-test('コードエディタ: WebKit では fill が入らない(だから keyboard.type を使う)', async ({
+test('コードエディタ: fill は Chromium・Firefox では入り、WebKit では確実でない', async ({
   page,
   browserName,
 }) => {
   await page.getByRole('textbox', { name: '本文' }).fill('入力')
-  await expect(page.locator('#ce')).toHaveJSProperty(
-    'value',
-    browserName === 'webkit' ? '' : '入力',
+  if (browserName !== 'webkit') {
+    await expect(page.locator('#ce')).toHaveJSProperty('value', '入力')
+    return
+  }
+  // WebKit では、入らないことが多いが、Linux の CI で入ったこともある(どちらとも決まらない)。
+  // だから、ガイドは fill を勧めず、クリックしてから keyboard.insertText にする
+  await page.waitForTimeout(300)
+  expect(['', '入力']).toContain(
+    await page.locator('#ce').evaluate((e) => (e as HTMLElement & { value: string }).value),
   )
 })
 
