@@ -1526,7 +1526,7 @@ jimble-input:state(invalid)::part(base) { background: var(--jimble-color-danger-
 - **リリース周りの不具合と対処**: (1) release-please は、リリースが無いと既定で 1.0.0 にする → `initial-version: 0.1.0` を設定。(2) 初回のトークンが 2FA を要求して `EOTP` で失敗 → 2FA を回避する Granular Token を作り直した。(3) 生成物の `CHANGELOG.md` が Prettier の検査で落ちた → 対象外にした。(4) Linux の Chromium で、E2E が画面の右端（スクロールバーの隙間）をクリックして失敗 → クリック位置を端から離した。
 - **警告について**: `warn()` は `__DEV__` が真のときだけ出力する。配布物は本番ビルドなので、**利用者には警告が出ない**（呼び出し自体は残るが何もしない）。ドキュメントの「開発時に警告します」を、そのとおりに直した。ラベルの付け忘れなどは、利用者が自分で確認する必要がある。
 - **AI 向けの資料**:
-  - `skills/jimble-ui/SKILL.md`（パッケージに同梱）と `.claude/skills/jimble-ui/SKILL.md`（リポジトリ用）: 利用者の AI 向けの使い方。手書きのテンプレート（`scripts/skill-template.md`）に、`custom-elements.json` から作る「コンポーネント早見」（全 41 要素の属性・候補値・スロット・イベント）と、axe 検査済みのドキュメントの例を埋め込む生成物（`npm run gen:skill`）。`tests/unit/skill.test.ts` が、skill 内のタグ・属性が実在することを保証する。CI は最新かどうかを検査する。
+  - `skills/jimble-ui/SKILL.md`（パッケージに同梱）と `.claude/skills/jimble-ui/SKILL.md`（リポジトリ用）: 利用者の AI 向けの使い方。手書きのテンプレート（`scripts/skill-template.md`）に、`custom-elements.json` から作る「コンポーネント早見」（全 41 要素の属性・候補値・スロット・イベント。§30 で、索引と、種類ごとの reference の属性一覧に分けた）と、axe 検査済みのドキュメントの例を埋め込む生成物（`npm run gen:skill`）。`tests/unit/skill.test.ts` が、skill 内のタグ・属性が実在することを保証する。CI は最新かどうかを検査する。
   - `CLAUDE.md`: 開発する人・AI 向けの約束と、テストの落とし穴。
   - ドキュメントに「AI から使う」を追加。利用者は `cp -r node_modules/@hidemikimura/jimble-ui/skills/jimble-ui .claude/skills/` で skill を入れられる。
 
@@ -1965,7 +1965,7 @@ Astryx は Stack（VStack / HStack）・Grid などの配置の部品を持ち�
 
 Astryx のドキュメントは、部品ごとに「Do / Don't」を並べ、選び方と避けるべき使い方を、短い言葉で示している。人にも AI にも、部品の選び間違い（日付に `jimble-input`、操作に `jimble-select`）を防ぐ効き目がある。jimble-ui の注意書きは skill の references とページの本文に散らばっていて、部品ごとに引けなかった。
 
-> **決定** 情報源を `site/dos/<ページの名前>.md`（`## Do` と `## Don't` の箇条書き）にし、3 か所に出す。ドキュメントサイトは、各部品のページの `::dos <名前>` で 2 つの欄に描く。skill の生成（`gen-skill`）は、全部品分を `references/dos.md` にまとめる。CLI の `component <名前>` は、その部品のページの分を `dos`（`{ do, dont }`）として出す（子の要素は親のページの分）。
+> **決定** 情報源を `site/dos/<ページの名前>.md`（`## Do` と `## Don't` の箇条書き）にし、3 か所に出す。ドキュメントサイトは、各部品のページの `::dos <名前>` で 2 つの欄に描く。skill の生成（`gen-skill`）は、全部品分を `references/dos.md` にまとめる（§30 で、種類ごとの reference の末尾に移した）。CLI の `component <名前>` は、その部品のページの分を `dos`（`{ do, dont }`）として出す（子の要素は親のページの分）。
 > **理由**
 > - 1 か所に書けば、人が読むページ、AI が読む skill、エージェントが引く CLI の内容が食い違わない。
 > - skill の references に入るので、既存の試験（`tests/unit/skill.test.ts`）が、書いたタグ・属性が実在することを保証する。
@@ -2284,6 +2284,23 @@ Atlassian Design System の Elevation（面と影を組みで決める）と Opa
 - **フォーカスの輪**: `focus-ring-width` を 3px にした（既定は 2px）。
 - **変えないもの**: 角丸・文字の大きさ・余白。太さを変えると折り返しが変わるので、文字の太さも変えない。
 - **試験**: 上の契約のほかは、ほかのテーマと同じ（`src/styles/themes.test.ts`、`check-dist`）。ドキュメントのテーマの見本に並べ、ライト・ダークで axe にかける。
+
+## 30. skill を分ける（SKILL.md は索引、属性一覧と Do / Don't は種類ごとの reference。2026-12-12）
+
+`SKILL.md` は呼び出すたびに全部読まれる。部品が増え、23,046 字（試験の上限 24,576 字の 94%）になっていた。そのうち 59% が、`custom-elements.json` から作る「コンポーネント早見」（要素ごとの属性・スロット・イベント・状態）だった。また、全部品の Do / Don't（§20）を 1 つにまとめた `references/dos.md` は 16,000 字あり、1 つの部品のために全部を読むことになっていた。
+
+> **決定** 早見を 1 要素 1 行の索引（名前・段階・一文の説明）にし、種類の見出しに reference の名前を書く。属性・スロット・イベント・状態と、ページの Do / Don't は、種類ごとの既存の reference（枠組み → `layout-theme.md`、表示 → `display.md`、入力 → `inputs.md`、オーバーレイ → `overlays.md`）の末尾に生成する。`references/dos.md` はなくす。`SKILL.md` は 13,509 字になった。
+> **理由**
+> - 「どの部品を使うか」は索引で決まる。属性はその部品を書くときにだけ要る。SKILL.md はもともと「使う部品の reference を、書き始める前に読む」と指示しているので、読む順は変わらない。
+> - 注意書き・例・属性・Do / Don't が 1 つのファイルにそろい、部品を使う前に読むファイルが 1 つで済む。
+>
+> **比較した案**
+> 1. 属性一覧と Do / Don't を、`api-inputs.md` や `dos-inputs.md` のように別のファイルに分ける — ファイルはそれぞれ小さくなるが、1 つの部品のために 3 つのファイルを読むことになる。
+> 2. 早見を残し、手書きの説明を削る — 上限に近いことは変わらず、部品を足すたびに削ることになる。
+
+- **生成**: `scripts/gen-skill.ts` の `GROUPS` に、種類ごとの reference の名前を書く。存在しない reference や、どの種類にも入っていない要素があれば、生成を止める。
+- **CLI**: `component <名前>` の `dos` は、すべての reference から `### 題名（`jimble-名前`）` の節を探す。`docs` の一覧から `dos` はなくなった。
+- **試験**: 早見に属性の行がないこと、索引の要素がすべて見出しの reference にあること、Do / Don't のある全ページが、ちょうど 1 つの reference にあること（`tests/unit/skill.test.ts`）。CLI は、末尾の部品とルーターの Do / Don't も取れること（`tests/unit/cli.test.ts`）。
 
 ## 付録 A. 将来の外部ライブラリ候補（今回は採用しない・了承後に採用）
 

@@ -1,10 +1,12 @@
 // skill(AI 向けの使い方)を生成する。手書きのテンプレート(scripts/skill-template.md)に、
-//   {{components}}      … custom-elements.json から作る「コンポーネント早見」
+//   {{components}}      … custom-elements.json から作る「コンポーネント早見」（1 要素 1 行の索引）
 //   {{example:<id>}}    … site/examples/<id>.html(axe で検査済みのドキュメントの例)
 // を埋め込む。出力先:
 //   skills/jimble-ui/SKILL.md          … パッケージに同梱する(利用者が .claude/skills/ にコピーして使う)
 //   .claude/skills/jimble-ui/SKILL.md  … このリポジトリで開発するときに使う
 // 部品ごとの注意書きと例は scripts/skill-references/<名前>.md に置き、<出力先>/references/<名前>.md に生成する。
+// 種類ごとの reference（GROUPS の 2 番目）の末尾には、その種類の要素の属性・スロット・イベント・状態と、
+// ページの Do / Don't（site/dos）を足す。部品を使う前に読むファイルが 1 つで済むようにする。
 // SKILL.md は呼び出すたびに全部読み込まれるので短く保ち、詳細は必要なときだけ読ませる。
 // 実行: node scripts/gen-skill.ts [--check]   （事前に custom-elements.json が必要: npm run gen:manifest）
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -16,9 +18,11 @@ import { enumValues, loadElements, type ElementDecl } from './lib/manifest.ts'
 const root = resolve(import.meta.dirname, '..')
 const OUTPUT_DIRS = ['skills/jimble-ui', '.claude/skills/jimble-ui']
 
-const GROUPS: [string, string[]][] = [
+/** [見出し, 属性一覧と Do / Don't を足す reference, 要素] */
+const GROUPS: [string, string, string[]][] = [
   [
     '枠組み',
+    'layout-theme',
     [
       'app-shell',
       'sidebar-nav',
@@ -37,6 +41,7 @@ const GROUPS: [string, string[]][] = [
   ],
   [
     '表示',
+    'display',
     [
       'card',
       'badge',
@@ -69,6 +74,7 @@ const GROUPS: [string, string[]][] = [
   ],
   [
     '入力',
+    'inputs',
     [
       'button',
       'field',
@@ -92,6 +98,7 @@ const GROUPS: [string, string[]][] = [
   ],
   [
     'オーバーレイ',
+    'overlays',
     [
       'dialog',
       'drawer',
@@ -117,45 +124,72 @@ function attrLabel(a: NonNullable<ElementDecl['attributes']>[number]): string {
   return `\`${a.name}=値\``
 }
 
-function components(): string {
+interface Entry {
+  name: string
+  decl: ElementDecl
+}
+
+/** GROUPS の順に要素を引く。GROUPS と custom-elements.json の食い違いはエラーにする */
+function groupedElements(): [string, string, Entry[]][] {
   const byName = new Map(loadElements().map((e) => [e.tagName.replace(/^jimble-/, ''), e]))
-  const seen = new Set<string>()
-  const out: string[] = []
-  for (const [group, names] of GROUPS) {
-    out.push(`### ${group}\n`)
-    for (const name of names) {
-      const e = byName.get(name)
-      if (!e) throw new Error(`GROUPS に書いた要素がありません: jimble-${name}`)
-      seen.add(name)
-      const attrs = [...new Map((e.attributes ?? []).map((a) => [a.name, a])).values()].map(
-        attrLabel,
-      )
-      const slots = (e.slots ?? []).map((s) => (s.name ? `\`${s.name}\`` : '(既定)'))
-      const events = [
-        ...(e.events ?? []).map((v) => `\`${v.name}\``),
-        ...(FORM.has(name) ? ['`input`', '`change`'] : []),
-      ]
-      // フォーム部品に共通の状態（invalid など）は、本文の「見た目のカスタマイズ」に 1 度だけ書く
-      const states = (e.cssStates ?? [])
-        .filter((s) => s.inheritedFrom?.name !== 'JimbleFormElement')
-        .map((s) => `\`:state(${s.name})\``)
-      // ページの URL は早見の冒頭に形だけ書く（行数を抑える）。子の要素だけ、説明のあるページ（親）を書く
-      const page = pageName(name)
-      const phase = releasePhase(e)
-      const mark = phase === 'stable' ? '' : `（${PHASES[phase].label}）`
-      out.push(`- **\`jimble-${name}\`**${mark} — ${firstSentence(e.description)}`)
-      if (attrs.length) out.push(`  - 属性: ${attrs.join(', ')}`)
-      if (slots.length) out.push(`  - スロット: ${slots.join(', ')}`)
-      if (events.length) out.push(`  - イベント: ${events.join(', ')}`)
-      if (states.length) out.push(`  - 状態: ${states.join(', ')}`)
-      if (page !== name) out.push(`  - 説明: \`${page}\` のページ`)
-    }
-    out.push('')
-  }
+  const groups = GROUPS.map(([group, ref, names]): [string, string, Entry[]] => [
+    group,
+    ref,
+    names.map((name) => {
+      const decl = byName.get(name)
+      if (!decl) throw new Error(`GROUPS に書いた要素がありません: jimble-${name}`)
+      return { name, decl }
+    }),
+  ])
+  const seen = new Set(GROUPS.flatMap(([, , names]) => names))
   const missing = [...byName.keys()].filter((n) => !seen.has(n))
   if (missing.length)
     throw new Error(`GROUPS に無い要素があります: ${missing.map((n) => `jimble-${n}`).join(', ')}`)
-  return out.join('\n').trimEnd()
+  return groups
+}
+
+/** 早見・属性一覧の 1 行目（名前・段階・一文の説明） */
+function headline({ name, decl }: Entry): string {
+  const phase = releasePhase(decl)
+  const mark = phase === 'stable' ? '' : `（${PHASES[phase].label}）`
+  return `- **\`jimble-${name}\`**${mark} — ${firstSentence(decl.description)}`
+}
+
+/** SKILL.md の「コンポーネント早見」: 1 要素 1 行の索引。属性などは種類ごとの reference に書く */
+function components(): string {
+  return groupedElements()
+    .flatMap(([group, ref, entries]) => [
+      `### ${group}（属性・イベント・Do / Don't は \`references/${ref}.md\`）\n`,
+      ...entries.map(headline),
+      '',
+    ])
+    .join('\n')
+    .trimEnd()
+}
+
+/** 1 要素の属性・スロット・イベント・状態 */
+function apiLines(entry: Entry): string[] {
+  const { name, decl: e } = entry
+  const attrs = [...new Map((e.attributes ?? []).map((a) => [a.name, a])).values()].map(attrLabel)
+  const slots = (e.slots ?? []).map((s) => (s.name ? `\`${s.name}\`` : '(既定)'))
+  const events = [
+    ...(e.events ?? []).map((v) => `\`${v.name}\``),
+    ...(FORM.has(name) ? ['`input`', '`change`'] : []),
+  ]
+  // フォーム部品に共通の状態（invalid など）は、SKILL.md の「見た目のカスタマイズ」に 1 度だけ書く
+  const states = (e.cssStates ?? [])
+    .filter((s) => s.inheritedFrom?.name !== 'JimbleFormElement')
+    .map((s) => `\`:state(${s.name})\``)
+  // 子の要素だけ、説明のあるページ（親）を書く
+  const page = pageName(name)
+  return [
+    headline(entry),
+    ...(attrs.length ? [`  - 属性: ${attrs.join(', ')}`] : []),
+    ...(slots.length ? [`  - スロット: ${slots.join(', ')}`] : []),
+    ...(events.length ? [`  - イベント: ${events.join(', ')}`] : []),
+    ...(states.length ? [`  - 状態: ${states.join(', ')}`] : []),
+    ...(page !== name ? [`  - 説明: \`${page}\` のページ`] : []),
+  ]
 }
 
 function example(id: string): string {
@@ -189,31 +223,45 @@ function pageMeta(name: string): { title: string; order: number } {
   }
 }
 
-/** references/dos.md: 部品ごとの Do / Don't（site/dos/*.md を、ドキュメントの並び順でまとめる。設計書 §20） */
-function dosReference(): string {
-  const sections = dosNames()
+/** ページの Do / Don't（site/dos/<名前>.md。ドキュメントの並び順。設計書 §20） */
+function dosSection(pages: string[]): string[] {
+  const have = new Set(dosNames())
+  return pages
+    .filter((name) => have.has(name))
     .map((name) => ({ name, ...pageMeta(name), ...readDos(resolve(DOS_DIR, `${name}.md`)) }))
     .sort((a, b) => a.order - b.order)
-    .map((d) =>
-      [
-        `## ${d.title}（\`jimble-${d.name}\`）`,
-        '',
-        '**Do**',
-        '',
-        ...d.doItems.map((i) => `- ${i}`),
-        '',
-        "**Don't**",
-        '',
-        ...d.dontItems.map((i) => `- ${i}`),
-      ].join('\n'),
-    )
+    .flatMap((d) => [
+      `### ${d.title}（\`jimble-${d.name}\`）`,
+      '',
+      '**Do**',
+      '',
+      ...d.doItems.map((i) => `- ${i}`),
+      '',
+      "**Don't**",
+      '',
+      ...d.dontItems.map((i) => `- ${i}`),
+      '',
+    ])
+}
+
+/** 種類ごとの reference の末尾に足す、属性一覧と Do / Don't */
+function groupAppendix(entries: Entry[]): string {
+  const pages = entries.map((e) => e.name).filter((name) => pageName(name) === name)
   return [
-    "# 部品ごとの Do / Don't",
+    '## 属性・スロット・イベント・状態',
     '',
-    "部品ごとの、こうする（Do）と、避ける（Don't）。ドキュメントの各部品のページの「Do / Don't」と同じ内容（`site/dos/` から生成）。",
+    '各要素の詳しい説明と例は、ドキュメントの部品のページか `npx @hidemikimura/jimble-ui component <名前>`。',
     '',
-    ...sections.flatMap((s) => [s, '']),
-  ].join('\n')
+    ...entries.flatMap(apiLines),
+    '',
+    "## Do / Don't",
+    '',
+    "部品ごとの、こうする（Do）と、避ける（Don't）。ドキュメントの各部品のページの「Do / Don't」と同じ内容。",
+    '',
+    ...dosSection(pages),
+  ]
+    .join('\n')
+    .trimEnd()
 }
 
 const NOTICE =
@@ -225,12 +273,20 @@ function generate(): Map<string, string> {
   const [, frontmatter = '', body = ''] = /^(---\n[\s\S]*?\n---\n)([\s\S]*)$/.exec(template) ?? []
   if (!frontmatter) throw new Error('テンプレートの先頭に frontmatter がありません')
   const files = new Map([['SKILL.md', frontmatter + '\n' + NOTICE + expand(body)]])
+  const appendix = new Map(
+    groupedElements().map(([, ref, entries]) => [`${ref}.md`, groupAppendix(entries)]),
+  )
   const refDir = resolve(import.meta.dirname, 'skill-references')
-  for (const f of readdirSync(refDir)
+  const refs = readdirSync(refDir)
     .filter((n) => n.endsWith('.md'))
-    .sort())
-    files.set(`references/${f}`, NOTICE + '\n' + expand(readFileSync(resolve(refDir, f), 'utf8')))
-  files.set('references/dos.md', NOTICE + '\n' + dosReference())
+    .sort()
+  for (const ref of appendix.keys())
+    if (!refs.includes(ref)) throw new Error(`GROUPS の reference がありません: ${ref}`)
+  for (const f of refs) {
+    const body = expand(readFileSync(resolve(refDir, f), 'utf8')).trimEnd()
+    const extra = appendix.get(f)
+    files.set(`references/${f}`, NOTICE + '\n' + body + (extra ? '\n\n' + extra : '') + '\n')
+  }
   // 目印の形だけを見る(コードエディタの例などの {{customer_name}} は、ふつうの文字)
   for (const [name, text] of files)
     if (/\{\{(?:components|icons)\}\}|\{\{[a-z]+:/.test(text))

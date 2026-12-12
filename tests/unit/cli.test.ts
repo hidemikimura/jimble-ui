@@ -122,6 +122,9 @@ describe('component', () => {
     const text = cli('component', 'button').out
     expect(text).toContain('Do（こうする）:')
     expect(text).toContain("Don't（避ける）:")
+    // 末尾の部品（次の見出しが無い）と、ルーター（枠組みの reference にある）も取れる
+    expect(cliJson<D>('component', 'command-palette').json.data.dos!.dont.length).toBeGreaterThan(0)
+    expect(cliJson<D>('component', 'router').json.data.dos!.do.length).toBeGreaterThan(0)
   })
 
   it('公開段階（設計書 §24）が、一覧と詳細に出る。安定には印を付けない', () => {
@@ -238,7 +241,6 @@ describe('docs と themes', () => {
     const { json } = cliJson<Envelope<{ topics: { id: string }[] }>>('docs')
     const refs = [
       'display',
-      'dos',
       'form-validation',
       'inputs',
       'layout-theme',
