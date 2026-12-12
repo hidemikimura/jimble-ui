@@ -44,7 +44,7 @@ export interface CodeEditorHandle {
   readonly host: Locator
   /** 編集領域(role=textbox) */
   readonly editor: Locator
-  /** 文書の末尾に入力する(`fill` は WebKit で入らないので、クリックしてからまとめて挿入する) */
+  /** 文書の末尾に入力する(`fill` は WebKit で確実に入らないので、クリックしてからまとめて挿入する) */
   type(text: string): Promise<void>
   /** 文書の末尾で、変数の候補を開き、ラベルで選ぶ(Enter ではなくクリックで選ぶ) */
   chooseVariable(label: string): Promise<void>
